@@ -143,7 +143,7 @@ window.App = window.App || {};
       settings: { lead_days: 1, soon_days: 5, idle_minutes: 10, checklist_version: 1 },
       types: App.seed.types.map((name, i) => ({ id: T[i], name, sort: i + 1, active: true })),
       items: App.seed.items.map(([t, group_name, label], i) => ({ id: id(), unit_type_id: t === null ? null : T[t], group_name, label, required: true, sort: (i + 1) * 10, active: true })),
-      users: [['Sam Shipper', 'shipper'], ['Riley Shipper', 'shipper'], ['Morgan Manager', 'manager'], ['PHI', 'admin'], ['Vic Viewer', 'viewer']]
+      users: [['Sam', 'shipper'], ['Riley', 'shipper'], ['Morgan', 'manager'], ['PHI', 'admin'], ['Vic', 'viewer']]
         .map(([full_name, role]) => ({ id: id(), full_name, role, active: true, email: full_name.toLowerCase().replace(' ', '.') + '@example.com' })) };
     const who = n => me = S.users[n], t0 = R.today(), day = n => R.addBusiness(t0, n), P = {};
     who(3);
@@ -194,9 +194,11 @@ window.App = window.App || {};
     me = null; return true;
   }
 
-  // Earlier test data called the sample administrator "Alex Admin"
-  const renamed = () => { const u = S.users.find(x => x.full_name === 'Alex Admin'); if (!u) return false; u.full_name = 'PHI'; u.email = 'phi@example.com';
-    for (const list of Object.values(S)) if (Array.isArray(list)) for (const x of list) for (const k in x) if (x[k] === 'Alex Admin') x[k] = 'PHI'; return true; };
+  // Earlier test data repeated the role in the name, such as "Sam Shipper"
+  const shorter = { 'Alex Admin': 'PHI', 'Sam Shipper': 'Sam', 'Riley Shipper': 'Riley', 'Morgan Manager': 'Morgan', 'Vic Viewer': 'Vic' };
+  const renamed = () => { const found = S.users.filter(u => shorter[u.full_name]); if (!found.length) return false;
+    for (const u of found) { const was = u.email; u.email = shorter[u.full_name].toLowerCase() + '@example.com'; S.signoffs.forEach(g => { if (g.signer_email === was) g.signer_email = u.email; }); }
+    for (const list of Object.values(S)) if (Array.isArray(list)) for (const x of list) for (const k in x) if (typeof x[k] === 'string' && shorter[x[k]]) x[k] = shorter[x[k]]; return true; };
 
   App.demoStore = {
     demo: true,
