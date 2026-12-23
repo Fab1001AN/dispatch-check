@@ -47,7 +47,8 @@ main.wrap{padding-block:26px 64px}.stackv{display:grid;gap:20px;grid-template-co
 .lab{display:block;width:100%;text-align:left;padding:10px;margin-top:8px;border:1.5px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none;background:var(--card)}
 .lab b{display:block;font-size:21px;font-weight:800;line-height:1.1;overflow-wrap:anywhere}.lab small{display:block;font-size:14px;color:var(--soft)}.lab .tag{white-space:normal;margin-top:8px}
 .lab.l-due{background:var(--warn);border-color:transparent}.lab.l-due small,.lab.l-due b{color:var(--warnink)}.lab.l-over{background:var(--redbg);border-color:transparent}.lab.l-over small,.lab.l-over b{color:var(--red)}
-.lab.l-due .tag,.lab.l-over .tag{background:var(--card);color:var(--ink)}
+/* A status keeps its own colours on a highlighted card; only the plain label needs a background */
+.lab .tag:not([class*=t-]){background:var(--card);color:var(--ink)}
 .tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px}@media(max-width:900px){.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th{text-align:left;font-size:14px;color:var(--soft);font-weight:600}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
