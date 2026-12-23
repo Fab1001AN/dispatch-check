@@ -24,6 +24,9 @@ window.App = window.App || {};
   const needsInspection = (u, set) => !u.archived && !['Dispatched', 'Inspection complete'].includes(u.status)
     && addBusiness(u.ship_date, -set.lead_days) <= today();
 
+  // Signed off, but shipping day has come (or gone) with no dispatch recorded.
+  const needsDispatch = u => !u.archived && u.status === 'Inspection complete' && u.ship_date <= today();
+
   // Everything still standing between a unit and dispatch. b = one unit's full record.
   const blockers = b => {
     const out = [], live = b.photos.filter(p => !p.removed_at), add = (key, label) => out.push({ key, label });
@@ -41,6 +44,6 @@ window.App = window.App || {};
   // How a unit is shown everywhere: order number, then unit, such as "1020 AHU-2".
   const unitName = (number, unit) => unit.toLowerCase().startsWith(number.toLowerCase() + ' ') || unit.toLowerCase().startsWith(number.toLowerCase() + '-') ? unit : `${number} ${unit}`;
   const rank = { viewer: 0, shipper: 1, manager: 2, admin: 3 };
-  App.rules = { unitName, iso, parse, today, addDays, addBusiness, daysBetween, timing, needsInspection, blockers, blocksSignoff,
+  App.rules = { unitName, iso, parse, today, addDays, addBusiness, daysBetween, timing, needsInspection, needsDispatch, blockers, blocksSignoff,
     can: (me, min) => !!me && rank[me.role] >= rank[min] };
 }

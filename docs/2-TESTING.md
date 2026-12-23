@@ -9,10 +9,10 @@ Open the test version. Records stay in that one browser, so a tablet and a compu
 3. Start the inspection. Mark one item **N/A** and one **Needs attention**, answer the rest, and select **Finish and review**.
 4. The unit page now lists **Needs attention**, **Completed** and **Not applicable** separately. **Ready for dispatch** should not work yet.
 5. Select **Mark as fixed** and say how. You can take a photo for the record, but it is optional. Then select **Ready for dispatch** and sign.
-6. Open **1024 AHU-1**, which is already inspected. Try to dispatch it without a photo of the loaded unit.
+6. On the dashboard, **1024 AHU-1** is signed off and ships today, so it shows **Record dispatch** and a reminder. Open it and try to dispatch it without a photo of the loaded unit.
 7. **Morgan Manager:** open **1020 RTU-1**, which has a loose belt. Approve an exception for one item only. The other items should still block dispatch.
 8. **Vic Viewer:** open **1024 ERV-2**, which is already dispatched. Review it and download the PDF.
-9. **Alex Admin:** add a check, then start a new inspection to see it appear.
+9. **PHI** (administrator): add a check, then start a new inspection to see it appear.
 
 **Reset test data** brings back the original records.
 
