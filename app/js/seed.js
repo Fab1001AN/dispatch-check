@@ -1,0 +1,36 @@
+// Starter unit types and checklist. The database starter file is generated from this list.
+window.App = window.App || {};
+App.seed = {
+  types: ['Rooftop unit', 'Indoor air handler', 'Gas-fired heating or make-up air', 'Cooling or heat recovery'],
+  // [type (null = every unit), group, check]
+  items: [
+    [null, 'Labels', 'CSA label present and legible'],
+    [null, 'Labels', 'Nameplate model, serial and voltage match the order'],
+    [null, 'Labels', 'Warning and other stickers in place'],
+    [null, 'Mechanical', 'Belts: tension and alignment (Not applicable if direct drive)'],
+    [null, 'Mechanical', 'Drive: sheaves and set screws secure'],
+    [null, 'Mechanical', 'Fan turns freely by hand'],
+    [null, 'Mechanical', 'Shipping restraints fitted'],
+    [null, 'Cabinet', 'Doors and latches secure'],
+    [null, 'Cabinet', 'No dents, scratches or other damage'],
+    [null, 'Cabinet', 'Interior clean, no loose tools or hardware'],
+    [null, 'Electrical', 'Electrical panel closed'],
+    [null, 'Electrical', 'Wiring secure'],
+    [null, 'Electrical', 'Wiring diagram enclosed'],
+    [null, 'Shipping', 'Ship-loose parts match the list, packed and tagged'],
+    [null, 'Shipping', 'Manuals included'],
+    [null, 'Shipping', 'Openings covered'],
+    [null, 'Shipping', 'Lifting points and weight marked'],
+    [null, 'Shipping', 'Unit wrapped or protected'],
+    [0, 'Rooftop extras', 'Roof curb and hardware included, if ordered'],
+    [0, 'Rooftop extras', 'Rain hoods included or fitted'],
+    [0, 'Rooftop extras', 'Drain trap included, if ordered'],
+    [1, 'Air handler extras', 'Section joining hardware and gaskets included'],
+    [1, 'Air handler extras', 'Filters fitted or packed'],
+    [2, 'Gas heat extras', 'Gas train secure and connections capped'],
+    [2, 'Gas heat extras', 'Gas type on the label matches the order'],
+    [3, 'Cooling and recovery extras', 'Coils undamaged and connections capped'],
+    [3, 'Cooling and recovery extras', 'Refrigerant charge noted, if charged'],
+    [3, 'Cooling and recovery extras', 'Heat recovery wheel or core secure'],
+  ],
+};

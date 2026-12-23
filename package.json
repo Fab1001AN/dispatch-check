@@ -1,0 +1,7 @@
+{
+  "name": "dispatch-check",
+  "private": true,
+  "description": "Rule checks only. The app itself needs no build step.",
+  "scripts": { "test": "node tests/database-rules.mjs && node tests/test-version-rules.cjs" },
+  "devDependencies": { "@electric-sql/pglite": "0.6.4" }
+}
