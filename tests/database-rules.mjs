@@ -30,12 +30,13 @@ ok((await as(S,'select * from date_history where unit_id=$1',[U])).length===3,'h
 const ov=async()=>(await as(V,'select * from unit_overview where unit_id=$1',[U]))[0];ok((await ov()).status==='Awaiting inspection'&&(await ov()).date_status==='tentative','ov');
 const ship={carrier:'ABC',truck:'12',shipped_at:new Date(Date.now()-6e4).toISOString()};
 await no(/blocked\. Inspection not started/,S,'select dispatch_unit($1,$2)',[U,J(ship)]);
+await no(/Confirm the shipping date/,S,'select start_inspection($1)',[U]);await as(S,'select confirm_date($1)',[U]);
 await as(S,'select start_inspection($1)',[U]);let R=await as(S,'select * from inspection_results where unit_id=$1 order by sort',[U]);ok(R.length===21,'21 items '+R.length);
-await no(/reason is required/,S,`select set_result($1,'na',null)`,[R[0].id]);await no(/note is required/,S,`select set_result($1,'attention','')`,[R[0].id]);
+await as(S,`select set_result($1,'na',null)`,[R[0].id]);ok((await as(S,'select result from inspection_results where id=$1',[R[0].id]))[0].result==='na','N/A without a reason');await no(/note is required/,S,`select set_result($1,'attention','')`,[R[0].id]);
 await no(/Cannot sign off/,S,'select sign_inspection($1,$2)',[U,SIG]);
 await as(S,`select set_result($1,'attention','torn belt')`,[R[3].id]);
 for(const r of R)await as(S,`select set_result($1,'complete',null)`,[r.id]);
-await no(/Photo missing/,S,'select sign_inspection($1,$2)',[U,SIG]);
+ok(!(await as(S,'select * from unit_blockers($1)',[U])).some(b=>/^(item|photo):/.test(b.key)),'problem photo is optional');
 await as(S,`select photo_target($1,$2,'item')`,[U,R[3].id]);await as('',`select record_photo($1,$2,'item','a.jpg','ref','Sam')`,[U,R[3].id],'azure','service_role');
 await as(S,'select sign_inspection($1,$2)',[U,SIG]);ok((await ov()).status==='Inspection complete','signed');
 await no(/signed and locked/,S,`select set_result($1,'complete',null)`,[R[0].id]);await no(/signed and locked/,S,`select photo_target($1,$2,'item')`,[U,R[3].id]);
@@ -50,7 +51,7 @@ let B=await as(V,'select * from unit_blockers($1)',[U]);ok(B.length===4,'blocker
 await as(M,'select approve_exception($1,$2,$3)',[U,B.map(b=>b.key),'urgent']);
 const miss=R.find(r=>!r.result);await as(S,`select set_result($1,'attention','leak')`,[miss.id]);
 await no(/Needs attention/,S,'select dispatch_unit($1,$2)',[U,J(ship)]);
-await as(S,`select set_result($1,'complete',null)`,[miss.id]);B=await as(M,'select * from unit_blockers($1)',[U]);await as(M,'select approve_exception($1,$2,$3)',[U,B.map(b=>b.key),'urgent 2']);
+await as(S,`select set_result($1,'complete',null)`,[miss.id]);B=await as(M,'select * from unit_blockers($1)',[U]);ok(B.every(b=>b.covered),'fixed problem needs no second exception');
 await no(/future/,S,'select dispatch_unit($1,$2)',[U,J({...ship,shipped_at:'2099-01-01T00:00:00Z'})]);await no(/Enter a truck/,S,'select dispatch_unit($1,$2)',[U,J({...ship,truck:''})]);await no(/Carrier is required/,S,'select dispatch_unit($1,$2)',[U,J({...ship,carrier:''})]);
 await as(S,'select dispatch_unit($1,$2)',[U,J(ship)]);ok((await ov()).status==='Dispatched','dispatched');
 await no(/already dispatched/,S,'select change_date($1,$2,$3,true)',[U,'2027-02-01','x']);await no(/already dispatched/,M,'select dispatch_unit($1,$2)',[U,J(ship)]);

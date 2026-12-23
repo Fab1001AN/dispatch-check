@@ -76,12 +76,12 @@ window.App = window.App || {};
       r.ship_date = p_date; r.date_status = p_confirmed ? 'confirmed' : 'tentative';
       history(p_unit, 'changed', old, p_date, r.date_status, why); log('Shipping date changed', `${old} to ${p_date}: ${why}`, p_unit); },
     start_inspection({ p_unit }) { need('shipper'); const r = live(p_unit); if (insp(p_unit)) return insp(p_unit).id;
+      if (r.date_status !== 'confirmed') fail('Confirm the shipping date before starting the inspection.');
       const i = { id: id(), unit_id: p_unit, checklist_version: S.settings.checklist_version, status: 'open', started_at: now(), started_by: me.full_name };
       S.inspections.push(i); sync(r); if (!S.results.some(x => x.unit_id === p_unit)) fail('The checklist is empty. An administrator must add items first.');
       log('Inspection started', null, p_unit); return i.id; },
     set_result({ p_result, p_value, p_note }) { need('shipper'); const r = S.results.find(x => x.id === p_result) || fail('Checklist item not found.'), note = txt(p_note);
       live(r.unit_id); open(r.unit_id);
-      if (p_value === 'na' && !note) fail('A reason is required for Not applicable.');
       if (p_value === 'attention' && !note) fail('A note is required for Needs attention.');
       Object.assign(r, { result: p_value, note, had_issue: r.had_issue || p_value === 'attention', updated_at: now(), updated_by: me.full_name });
       log('Checklist: ' + r.label, ({ complete: 'Complete', na: 'Not applicable', attention: 'Needs attention' }[p_value] || 'Cleared') + (note ? ': ' + note : ''), r.unit_id); },
@@ -147,21 +147,21 @@ window.App = window.App || {};
         .map(([full_name, role]) => ({ id: id(), full_name, role, active: true, email: full_name.toLowerCase().replace(' ', '.') + '@example.com' })) };
     const who = n => me = S.users[n], t0 = R.today(), day = n => R.addBusiness(t0, n), P = {};
     who(3);
-    for (const [k, name, customer] of [['2041', 'Maple Grove School', 'Lakeside School Board'], ['2047', 'Harbour Medical Clinic', 'Harbour Health Group'], ['2052', 'Northgate Warehouse', 'Northgate Logistics']])
+    for (const [k, name, customer] of [['1020', 'Maple Grove School', 'Lakeside School Board'], ['1024', 'Harbour Medical Clinic', 'Harbour Health Group'], ['1031', 'Northgate Warehouse', 'Northgate Logistics']])
       P[k] = api.save_project({ p: { number: k, name, customer } });
     const add = (pr, unit_number, type_ids, destination, ship, serial, notes) => api.save_unit({ p: { project_id: P[pr], unit_number, type_ids, destination, ship_date: day(ship), serial, notes } });
     const tick = (u, n) => { api.start_inspection({ p_unit: u }); S.results.filter(r => r.unit_id === u).sort((a, b) => a.sort - b.sort).slice(0, n)
       .forEach(r => api.set_result({ p_result: r.id, p_value: 'complete' })); };
     const photo = (u, r, label, tint) => S.photos.push({ id: id(), unit_id: u, result_id: r, kind: r ? 'item' : 'loaded', file_name: label + '.jpg', storage_ref: pic(label, tint), at: now(), by_name: me.full_name, removed_at: null });
     const find = (u, s) => S.results.find(r => r.unit_id === u && r.label.startsWith(s));
-    const u1 = add('2041', 'RTU-1', [A, C], 'Kingston, ON', -1, 'SN-88120', 'Crane booked on site for the morning.');
-    const u2 = add('2041', 'RTU-2', [A, D], 'Kingston, ON', 1, 'SN-88121', null);
-    const u3 = add('2041', 'AHU-1', [B], 'Kingston, ON', 1, 'SN-88122', null);
-    const u4 = add('2047', 'AHU-3', [B, D], 'Halifax, NS', 0, 'SN-88097', 'Call receiving one hour before arrival.');
-    const u5 = add('2047', 'ERV-1', [D], 'Halifax, NS', -4, 'SN-88090', null);
-    add('2052', 'MUA-1', [C], 'Barrie, ON', 3, null, null); add('2052', 'MUA-2', [C], 'Barrie, ON', 4, null, null); add('2052', 'RTU-5', [A, C], 'Barrie, ON', 12, null, 'Customer may move this one up.');
+    const u1 = add('1020', 'RTU-1', [A, C], 'Kingston, ON', -1, 'SN-88120', 'Crane booked on site for the morning.');
+    const u2 = add('1020', 'RTU-2', [A, D], 'Kingston, ON', 1, 'SN-88121', null);
+    const u3 = add('1020', 'AHU-3', [B], 'Kingston, ON', 1, 'SN-88122', null);
+    const u4 = add('1024', 'AHU-1', [B, D], 'Halifax, NS', 0, 'SN-88097', 'Call receiving one hour before arrival.');
+    const u5 = add('1024', 'ERV-2', [D], 'Halifax, NS', -4, 'SN-88090', null);
+    add('1031', 'MAU-1', [C], 'Barrie, ON', 3, null, null); add('1031', 'MAU-2', [C], 'Barrie, ON', 4, null, null); add('1031', 'RTU-3', [A, C], 'Barrie, ON', 12, null, 'Customer may move this one up.');
     who(0);
-    for (const u of [u2, u4, u5]) api.confirm_date({ p_unit: u });
+    for (const u of [u1, u2, u4, u5]) api.confirm_date({ p_unit: u });
     api.change_date({ p_unit: u3, p_date: day(2), p_reason: 'Customer asked for one more day', p_confirmed: false });
     tick(u1, 11);
     const belt = find(u1, 'Belts'); api.set_result({ p_result: belt.id, p_value: 'attention', p_note: 'Belt is loose. Needs re-tensioning before it ships.' }); photo(u1, belt.id, 'loose belt', '#7f96a3');
@@ -176,12 +176,32 @@ window.App = window.App || {};
     me = null;
   }
 
+  // Untouched order with three units, for testing from the first step. Also added once to test data saved earlier.
+  const START = '1035', old = { 2041: ['1020', { 'AHU-1': 'AHU-3' }], 2047: ['1024', { 'AHU-3': 'AHU-1', 'ERV-1': 'ERV-2' }], 2052: ['1031', { 'MUA-1': 'MAU-1', 'MUA-2': 'MAU-2', 'RTU-5': 'RTU-3' }], 2060: [START, { 'TEST-1': 'AHU-1' }] };
+  const names = { 2041: 'Maple Grove School', 2047: 'Harbour Medical Clinic', 2052: 'Northgate Warehouse', 2060: 'Start Here Test Project' };
+  function starter() {
+    if (S.starter === 2) return false; S.starter = 2;
+    // Earlier test data: give the sample orders their new numbers and leave everything the tester entered alone.
+    for (const [from, [to, units]] of Object.entries(old)) { const p = S.projects.find(x => x.number === from && x.name === names[from]);
+      if (!p || S.projects.some(x => x.number === to)) continue; p.number = to;
+      for (const [a, b] of Object.entries(units)) { const mine = S.units.filter(u => u.project_id === p.id), u = mine.find(x => x.unit_number === a); if (u && !mine.some(x => x.unit_number === b)) u.unit_number = b; } }
+    me = S.users.find(u => u.role === 'admin' && u.active);
+    const have = S.projects.find(p => p.number === START); if (have && have.name !== names[2060]) { me = null; return true; }
+    const project_id = have ? have.id : api.save_project({ p: { number: START, name: names[2060], customer: 'Sample Customer' } }), type = i => [(S.types.find(t => t.name === App.seed.types[i]) || S.types[0]).id];
+    for (const [unit_number, t, days, serial] of [['AHU-1', 1, 1, 'SN-90011'], ['AHU-2', 1, 2, 'SN-90012'], ['MAU-3', 2, 4, 'SN-90013']])
+      if (!S.units.some(u => u.project_id === project_id && u.unit_number === unit_number))
+        api.save_unit({ p: { project_id, unit_number, type_ids: type(t), destination: 'Toronto, ON', serial, ship_date: R.addBusiness(R.today(), days), notes: 'Nothing has been done on this unit yet.' } });
+    me = null; return true;
+  }
+
   App.demoStore = {
     demo: true,
-    async init() { S = await kv('readonly', s => s.get('state')); if (!S || S.v !== 1) { build(); await save(); } return null; },
+    async init() { S = await kv('readonly', s => s.get('state')); if (!S || S.v !== 1) build(); if (starter()) await save();
+      // A page reload (for example after allowing the camera) keeps the same test user.
+      try { me = S.users.find(u => u.active && u.id === sessionStorage.getItem('test-user')) || null; } catch { me = null; } return me;  },
     people: () => S.users.filter(u => u.active),
-    async signIn(uid) { me = S.users.find(u => u.id === uid); return me; },
-    async signOut() { me = null; },
+    async signIn(uid) { me = S.users.find(u => u.id === uid); try { sessionStorage.setItem('test-user', uid); } catch { /* optional */ } return me; },
+    async signOut() { me = null; try { sessionStorage.removeItem('test-user'); } catch { /* optional */ } },
     async base() { return structuredClone({ units: S.units.map(overview), projects: S.projects, types: sorted(S.types), items: sorted(S.items), users: S.users, settings: S.settings }); },
     async unit(u) { return structuredClone(bundle(u)); },
     async call(name, args) { const r = run(name, args); await save(); return r; },
@@ -192,6 +212,6 @@ window.App = window.App || {};
       log('Photo added', file_name, u); await save(); },
     async photoUrl(p) { return p.storage_ref; },
     async backup() { need('admin'); return structuredClone(S); },
-    async reset() { build(); await save(); },
+    async reset() { build(); starter(); await save(); },
   };
 }

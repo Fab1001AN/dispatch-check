@@ -31,15 +31,16 @@ window.App = window.App || {};
     for (const r of b.results) {
       if (!r.result && r.required) add(`item:${r.id}:missing`, 'Not checked: ' + r.label);
       if (r.result === 'attention') add(`item:${r.id}:attention`, 'Needs attention: ' + r.label);
-      if (r.had_issue && !live.some(p => p.result_id === r.id)) add('photo:' + r.id, 'Photo missing for problem: ' + r.label);
     }
     if (!b.signoffs.some(s => !s.voided_at)) add('signoff', 'Inspection not signed off');
     if (!live.some(p => p.kind === 'loaded')) add('loaded', 'Photo of the loaded unit missing');
     const ok = new Set(b.exceptions.filter(e => e.active).flatMap(e => e.keys));
     return out.map(x => ({ ...x, covered: ok.has(x.key) }));
   };
-  const blocksSignoff = x => !x.covered && /^(item|photo):/.test(x.key);
+  const blocksSignoff = x => !x.covered && /^item:/.test(x.key);
+  // How a unit is shown everywhere: order number, then unit, such as "1020 AHU-2".
+  const unitName = (number, unit) => unit.toLowerCase().startsWith(number.toLowerCase() + ' ') || unit.toLowerCase().startsWith(number.toLowerCase() + '-') ? unit : `${number} ${unit}`;
   const rank = { viewer: 0, shipper: 1, manager: 2, admin: 3 };
-  App.rules = { iso, parse, today, addDays, addBusiness, daysBetween, timing, needsInspection, blockers, blocksSignoff,
+  App.rules = { unitName, iso, parse, today, addDays, addBusiness, daysBetween, timing, needsInspection, blockers, blocksSignoff,
     can: (me, min) => !!me && rank[me.role] >= rank[min] };
 }

@@ -4,14 +4,14 @@
 
 Open the test version. Records stay in that one browser, so a tablet and a computer will not see each other's changes. Do not enter real customer information.
 
-1. **Sam Shipper:** read the reminder, then open **RTU-2**, which ships on the next business day.
-2. Change its shipping date without a reason. It should refuse. Add a reason, then look at the date history.
-3. Start the inspection. Mark one item **N/A** and one **Needs attention**, and add a photo.
-4. Try to sign off. The app should tell you what is missing.
-5. Resolve the problem, finish the other checks and sign.
-6. Open **AHU-3**, which is already inspected. Try to dispatch it without a photo of the loaded unit.
-7. **Morgan Manager:** open **RTU-1**, which has a loose belt. Approve an exception for one item only. The other items should still block dispatch.
-8. **Vic Viewer:** open **ERV-1**, which is already dispatched. Review it and download the PDF.
+1. **Sam Shipper:** read the reminder, then open **1035 AHU-1**, where nothing has been done yet. You can also select **New project** and create your own.
+2. Select **Change date** and leave the reason empty. The app should refuse. Add a reason, save, and look at the date history. Once the date is confirmed, **Continue to inspection** appears.
+3. Start the inspection. Mark one item **N/A** and one **Needs attention**, answer the rest, and select **Finish and review**.
+4. The unit page now lists **Needs attention**, **Completed** and **Not applicable** separately. **Ready for dispatch** should not work yet.
+5. Select **Mark as fixed** and say how. You can take a photo for the record, but it is optional. Then select **Ready for dispatch** and sign.
+6. Open **1024 AHU-1**, which is already inspected. Try to dispatch it without a photo of the loaded unit.
+7. **Morgan Manager:** open **1020 RTU-1**, which has a loose belt. Approve an exception for one item only. The other items should still block dispatch.
+8. **Vic Viewer:** open **1024 ERV-2**, which is already dispatched. Review it and download the PDF.
 9. **Alex Admin:** add a check, then start a new inspection to see it appear.
 
 **Reset test data** brings back the original records.

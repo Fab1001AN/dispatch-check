@@ -189,10 +189,6 @@ language sql stable security definer set search_path = '' as $$
     select 'item:' || id || ':attention', 'Needs attention: ' || label, 100 + sort
       from public.inspection_results where unit_id = p_unit and result = 'attention'
     union all
-    select 'photo:' || r.id, 'Photo missing for problem: ' || r.label, 100 + r.sort
-      from public.inspection_results r where r.unit_id = p_unit and r.had_issue
-        and not exists (select 1 from public.photos f where f.result_id = r.id and f.removed_at is null)
-    union all
     select 'signoff', 'Inspection not signed off', 10000
       where not exists (select 1 from public.signoffs where unit_id = p_unit and voided_at is null)
     union all
@@ -346,6 +342,7 @@ declare u public.app_users := app.need('shipper'); r public.units := app.live_un
 begin
   select id into v_id from public.inspections where unit_id = p_unit;
   if v_id is not null then return v_id; end if;
+  if r.date_status <> 'confirmed' then raise exception 'Confirm the shipping date before starting the inspection.'; end if;
   insert into public.inspections(unit_id,checklist_version,started_by)
   values (p_unit,(select checklist_version from public.settings),u.full_name) returning id into v_id;
   perform app.sync_items(p_unit);
@@ -372,7 +369,6 @@ begin
   if r.id is null then raise exception 'Checklist item not found.'; end if;
   perform app.live_unit(r.unit_id); perform app.open_inspection(r.unit_id);
   if p_value is not null and p_value not in ('complete','na','attention') then raise exception 'Unknown result.'; end if;
-  if p_value = 'na' and v_note is null then raise exception 'A reason is required for Not applicable.'; end if;
   if p_value = 'attention' and v_note is null then raise exception 'A note is required for Needs attention.'; end if;
   update public.inspection_results set result = p_value, note = v_note, had_issue = had_issue or coalesce(p_value = 'attention', false),
     updated_at = now(), updated_by = u.full_name where id = p_result;
@@ -389,7 +385,7 @@ begin
   if p_signature is null or p_signature not like 'data:image/png;base64,%' or length(p_signature) > 400000 then
     raise exception 'A drawn signature is required.'; end if;
   select b.label into v_first from app.blockers(p_unit) b
-    where not b.covered and (b.key like 'item:%' or b.key like 'photo:%') order by b.sort, b.key limit 1;
+    where not b.covered and b.key like 'item:%' order by b.sort, b.key limit 1;
   if v_first is not null then raise exception 'Cannot sign off yet. %.', v_first; end if;
   insert into public.signoffs(unit_id,signer_id,signer_name,signer_email,signature)
   values (p_unit,u.id,u.full_name,u.email,p_signature);
