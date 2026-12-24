@@ -41,9 +41,12 @@ window.App = window.App || {};
     return out.map(x => ({ ...x, covered: ok.has(x.key) }));
   };
   const blocksSignoff = x => !x.covered && /^item:/.test(x.key);
-  // How a unit is shown everywhere: order number, then unit, such as "1020 AHU-2".
-  const unitName = (number, unit) => unit.toLowerCase().startsWith(number.toLowerCase() + ' ') || unit.toLowerCase().startsWith(number.toLowerCase() + '-') ? unit : `${number} ${unit}`;
+  // Every project number starts with TM: "1020", "tm1020" and "TM-1020" all become "TM 1020". The database does the same.
+  const projectNumber = v => { const n = String(v ?? '').trim().replace(/^tm(?=[\s\-_\d]|$)[\s\-_]*/i, ''); return n ? 'TM ' + n : ''; };
+  // How a unit is shown everywhere: order number, then unit, such as "TM 1020 AHU-2".
+  // If someone typed the order number into the unit as well, it is not shown twice.
+  const unitName = (number, unit) => { const bare = number.replace(/^TM /i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); return `${number} ${unit.replace(new RegExp(`^(tm[\\s_-]*)?${bare}[\\s-]+`, 'i'), '') || unit}`; };
   const rank = { viewer: 0, shipper: 1, manager: 2, admin: 3 };
-  App.rules = { unitName, iso, parse, today, addDays, addBusiness, daysBetween, timing, needsInspection, needsDispatch, blockers, blocksSignoff,
+  App.rules = { projectNumber, unitName, iso, parse, today, addDays, addBusiness, daysBetween, timing, needsInspection, needsDispatch, blockers, blocksSignoff,
     can: (me, min) => !!me && rank[me.role] >= rank[min] };
 }

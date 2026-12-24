@@ -228,7 +228,8 @@ left join lateral (select count(*) total, count(*) filter (where result in ('com
 create function public.save_project(p jsonb) returns uuid
 language plpgsql security definer set search_path = '' as $$
 declare u public.app_users := app.need('shipper'); v_id uuid := app.txt(p,'id')::uuid;
-  v_number text := app.must(p->>'number','Project number'); v_name text := app.must(p->>'name','Project name');
+  -- Every project number starts with TM: 1020, tm1020 and TM-1020 all become TM 1020.
+  v_number text := 'TM ' || app.must(regexp_replace(btrim(coalesce(p->>'number','')), '^tm(?=[\s_\d-]|$)[\s_-]*', '', 'i'),'Project number'); v_name text := app.must(p->>'name','Project name');
   v_customer text := app.must(p->>'customer','Customer name');
 begin
   if exists (select 1 from public.projects where lower(number) = lower(v_number) and id is distinct from v_id) then

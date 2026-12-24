@@ -4,14 +4,14 @@
 
 Open the test version. Records stay in that one browser, so a tablet and a computer will not see each other's changes. Do not enter real customer information.
 
-1. **Sam** (shipper): read the reminder, then open **1035 AHU-1**, where nothing has been done yet. You can also select **New project** and create your own.
+1. **Sam** (shipper): read the reminder, then open **TM 1035 AHU-1**, where nothing has been done yet. You can also select **New project** and create your own.
 2. Select **Change date** and leave the reason empty. The app should refuse. Add a reason, save, and look at the date history. Once the date is confirmed, **Continue to inspection** appears.
 3. Start the inspection. Mark one item **N/A** and one **Needs attention**, answer the rest, and select **Finish and review**.
 4. The unit page now lists **Needs attention**, **Completed** and **Not applicable** separately. **Ready for dispatch** should not work yet.
 5. Select **Mark as fixed** and say how. You can take a photo for the record, but it is optional. Then select **Ready for dispatch** and sign.
-6. On the dashboard, **1024 AHU-1** is signed off and ships today, so it shows **Record dispatch** and a reminder. Open it and try to dispatch it without a photo of the loaded unit.
-7. **Morgan** (manager): open **1020 RTU-1**, which has a loose belt. Approve an exception for one item only. The other items should still block dispatch.
-8. **Vic** (view-only): open **1024 ERV-2**, which is already dispatched. Review it and download the PDF.
+6. On the dashboard, **TM 1024 AHU-1** is signed off and ships today, so it shows **Record dispatch** and a reminder. Open it and try to dispatch it without a photo of the loaded unit.
+7. **Morgan** (manager): open **TM 1020 RTU-1**, which has a loose belt. Approve an exception for one item only. The other items should still block dispatch.
+8. **Vic** (view-only): open **TM 1024 ERV-2**, which is already dispatched. Review it and download the PDF.
 9. **PHI** (administrator): add a check, then start a new inspection to see it appear.
 
 **Reset test data** brings back the original records.

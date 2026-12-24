@@ -21,6 +21,7 @@ await no(/permission denied/,S,`select record_photo(gen_random_uuid(),null,'load
 await no(/cannot do this/,V,'select save_project($1)',[J({number:'9',name:'a',customer:'b'})]);
 const P=(await as(S,'select save_project($1) id',[J({number:'1001',name:'School',customer:'Board'})]))[0].id;
 await no(/already exists/,S,'select save_project($1)',[J({number:'1001',name:'a',customer:'b'})]);
+ok((await as(S,'select number from projects where id=$1',[P]))[0].number==='TM 1001','TM added');await no(/TM 1001 already exists/,S,'select save_project($1)',[J({number:'tm-1001',name:'a',customer:'b'})]);await no(/number is required/,S,'select save_project($1)',[J({number:'TM ',name:'a',customer:'b'})]);
 await no(/shipping date is required/,S,'select save_unit($1)',[J({project_id:P,unit_number:'RTU-1',destination:'X',type_ids:[types[0].id]})]);
 const U=(await as(S,'select save_unit($1) id',[J({project_id:P,unit_number:'RTU-1',destination:'X',type_ids:[types[0].id],ship_date:'2027-01-05'})]))[0].id;
 await no(/already exists/,S,'select save_unit($1)',[J({project_id:P,unit_number:'rtu-1',destination:'X',type_ids:[types[0].id],ship_date:'2027-01-05'})]);

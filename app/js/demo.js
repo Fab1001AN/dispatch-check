@@ -50,7 +50,7 @@ window.App = window.App || {};
 
   const api = {
     save_project({ p }) { need('shipper');
-      const v = { number: must(p.number, 'Project number'), name: must(p.name, 'Project name'), customer: must(p.customer, 'Customer name'), external_ref: txt(p.external_ref) };
+      const v = { number: must(R.projectNumber(p.number), 'Project number'), name: must(p.name, 'Project name'), customer: must(p.customer, 'Customer name'), external_ref: txt(p.external_ref) };
       if (S.projects.some(x => x.number.toLowerCase() === v.number.toLowerCase() && x.id !== p.id)) fail(`Project number ${v.number} already exists.`);
       if (p.id) { Object.assign(S.projects.find(x => x.id === p.id) || fail('Project not found.'), v); log('Project edited', v.number, null, p.id); return p.id; }
       const n = { id: id(), ...v, archived: false, created_at: now(), created_by: me.full_name }; S.projects.push(n); log('Project created', v.number, null, n.id); return n.id; },
@@ -147,19 +147,19 @@ window.App = window.App || {};
         .map(([full_name, role]) => ({ id: id(), full_name, role, active: true, email: full_name.toLowerCase().replace(' ', '.') + '@example.com' })) };
     const who = n => me = S.users[n], t0 = R.today(), day = n => R.addBusiness(t0, n), P = {};
     who(3);
-    for (const [k, name, customer] of [['1020', 'Maple Grove School', 'Lakeside School Board'], ['1024', 'Harbour Medical Clinic', 'Harbour Health Group'], ['1031', 'Northgate Warehouse', 'Northgate Logistics']])
+    for (const [k, name, customer] of [['TM 1020', 'Maple Grove School', 'Lakeside School Board'], ['TM 1024', 'Harbour Medical Clinic', 'Harbour Health Group'], ['TM 1031', 'Northgate Warehouse', 'Northgate Logistics']])
       P[k] = api.save_project({ p: { number: k, name, customer } });
     const add = (pr, unit_number, type_ids, destination, ship, serial, notes) => api.save_unit({ p: { project_id: P[pr], unit_number, type_ids, destination, ship_date: day(ship), serial, notes } });
     const tick = (u, n) => { api.start_inspection({ p_unit: u }); S.results.filter(r => r.unit_id === u).sort((a, b) => a.sort - b.sort).slice(0, n)
       .forEach(r => api.set_result({ p_result: r.id, p_value: 'complete' })); };
     const photo = (u, r, label, tint) => S.photos.push({ id: id(), unit_id: u, result_id: r, kind: r ? 'item' : 'loaded', file_name: label + '.jpg', storage_ref: pic(label, tint), at: now(), by_name: me.full_name, removed_at: null });
     const find = (u, s) => S.results.find(r => r.unit_id === u && r.label.startsWith(s));
-    const u1 = add('1020', 'RTU-1', [A, C], 'Kingston, ON', -1, 'SN-88120', 'Crane booked on site for the morning.');
-    const u2 = add('1020', 'RTU-2', [A, D], 'Kingston, ON', 1, 'SN-88121', null);
-    const u3 = add('1020', 'AHU-3', [B], 'Kingston, ON', 1, 'SN-88122', null);
-    const u4 = add('1024', 'AHU-1', [B, D], 'Halifax, NS', 0, 'SN-88097', 'Call receiving one hour before arrival.');
-    const u5 = add('1024', 'ERV-2', [D], 'Halifax, NS', -4, 'SN-88090', null);
-    add('1031', 'MAU-1', [C], 'Barrie, ON', 3, null, null); add('1031', 'MAU-2', [C], 'Barrie, ON', 4, null, null); add('1031', 'RTU-3', [A, C], 'Barrie, ON', 12, null, 'Customer may move this one up.');
+    const u1 = add('TM 1020', 'RTU-1', [A, C], 'Kingston, ON', -1, 'SN-88120', 'Crane booked on site for the morning.');
+    const u2 = add('TM 1020', 'RTU-2', [A, D], 'Kingston, ON', 1, 'SN-88121', null);
+    const u3 = add('TM 1020', 'AHU-3', [B], 'Kingston, ON', 1, 'SN-88122', null);
+    const u4 = add('TM 1024', 'AHU-1', [B, D], 'Halifax, NS', 0, 'SN-88097', 'Call receiving one hour before arrival.');
+    const u5 = add('TM 1024', 'ERV-2', [D], 'Halifax, NS', -4, 'SN-88090', null);
+    add('TM 1031', 'MAU-1', [C], 'Barrie, ON', 3, null, null); add('TM 1031', 'MAU-2', [C], 'Barrie, ON', 4, null, null); add('TM 1031', 'RTU-3', [A, C], 'Barrie, ON', 12, null, 'Customer may move this one up.');
     who(0);
     for (const u of [u1, u2, u4, u5]) api.confirm_date({ p_unit: u });
     api.change_date({ p_unit: u3, p_date: day(2), p_reason: 'Customer asked for one more day', p_confirmed: false });
@@ -177,10 +177,13 @@ window.App = window.App || {};
   }
 
   // Untouched order with three units, for testing from the first step. Also added once to test data saved earlier.
-  const START = '1035', old = { 2041: ['1020', { 'AHU-1': 'AHU-3' }], 2047: ['1024', { 'AHU-3': 'AHU-1', 'ERV-1': 'ERV-2' }], 2052: ['1031', { 'MUA-1': 'MAU-1', 'MUA-2': 'MAU-2', 'RTU-5': 'RTU-3' }], 2060: [START, { 'TEST-1': 'AHU-1' }] };
+  const START = 'TM 1035', old = { 2041: ['TM 1020', { 'AHU-1': 'AHU-3' }], 2047: ['TM 1024', { 'AHU-3': 'AHU-1', 'ERV-1': 'ERV-2' }], 2052: ['TM 1031', { 'MUA-1': 'MAU-1', 'MUA-2': 'MAU-2', 'RTU-5': 'RTU-3' }], 2060: [START, { 'TEST-1': 'AHU-1' }] };
   const names = { 2041: 'Maple Grove School', 2047: 'Harbour Medical Clinic', 2052: 'Northgate Warehouse', 2060: 'Start Here Test Project' };
   function starter() {
-    if (S.starter === 2) return false; S.starter = 2;
+    if (S.starter === 3) return false;
+    // Every project number now starts with TM. Saved test projects get it too, unless that number is already taken.
+    for (const p of S.projects) { if (names[p.number] === p.name) continue; const n = R.projectNumber(p.number); if (n && n !== p.number && !S.projects.some(x => x !== p && x.number.toLowerCase() === n.toLowerCase())) p.number = n; }
+    const seen = S.starter === 2; S.starter = 3; if (seen) return true;
     // Earlier test data: give the sample orders their new numbers and leave everything the tester entered alone.
     for (const [from, [to, units]] of Object.entries(old)) { const p = S.projects.find(x => x.number === from && x.name === names[from]);
       if (!p || S.projects.some(x => x.number === to)) continue; p.number = to;
